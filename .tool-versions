@@ -1,2 +1,4 @@
 nodejs                 latest
 github:guardian/devenv 20261111-131338
+java corretto-25
+sbt 1.13.1
