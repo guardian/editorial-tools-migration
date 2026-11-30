@@ -13,8 +13,11 @@ is blocked, and buckets are retained if the stack is deleted.
 Upload a configuration file to `conf/application.secret.conf` in the appropriate
 bucket. There is no stage prefix in the object key. S3 creates the `conf/` prefix
 when the file is uploaded; no empty folder object is needed. The file must define
-`play.http.secret.key` with a stable, cryptographically random secret. Use a
-different secret for each stage and do not commit secrets to the repository.
+`play.http.secret.key` with a stable, cryptographically random secret, and
+`pandomain.domain` (`code.dev-gutools.co.uk` for CODE, `gutools.co.uk` for PROD).
+Use a different secret for each stage and do not commit secrets to the repository.
+Instances can also read that domain's settings from the `pan-domain-auth-settings`
+bucket, which the app uses for authentication.
 
 For example, from the repository root, upload the local configuration to CODE:
 

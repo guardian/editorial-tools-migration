@@ -5,6 +5,7 @@ exports[`The FeatureLibrary stack matches the snapshot 1`] = `
   "Metadata": {
     "gu:cdk:constructs": [
       "GuGetS3ObjectsPolicy",
+      "GuGetS3ObjectsPolicy",
       "GuVpcParameter",
       "GuSubnetListParameter",
       "GuSubnetListParameter",
@@ -246,6 +247,10 @@ exports[`The FeatureLibrary stack matches the snapshot 1`] = `
           "RestrictPublicBuckets": true,
         },
         "Tags": [
+          {
+            "Key": "App",
+            "Value": "feature-library",
+          },
           {
             "Key": "gu:cdk:version",
             "Value": "TEST",
@@ -668,6 +673,30 @@ exports[`The FeatureLibrary stack matches the snapshot 1`] = `
           "Version": "2012-10-17",
         },
         "PolicyName": "ReadApplicationSecret0EE3CA8D",
+        "Roles": [
+          {
+            "Ref": "InstanceRoleFeaturelibrary686D2618",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "ReadPanDomainSettings703C225B": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "s3:GetObject",
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:s3:::pan-domain-auth-settings/code.dev-gutools.co.uk.settings",
+                "arn:aws:s3:::pan-domain-auth-settings/code.dev-gutools.co.uk.settings.public",
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "ReadPanDomainSettings703C225B",
         "Roles": [
           {
             "Ref": "InstanceRoleFeaturelibrary686D2618",

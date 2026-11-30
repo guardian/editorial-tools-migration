@@ -5,3 +5,4 @@ __pycache__/
 
 # TypeScript
 *.tsbuildinfo
+feature-library/temp/

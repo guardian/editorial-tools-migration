@@ -9,7 +9,8 @@ describe('The FeatureLibrary stack', () => {
 			stack: 'workflow',
 			stage: 'CODE',
 			env: { region: 'eu-west-1' },
-			domainName: 'feature-library.code.dev-gutools.co.uk',
+			app: 'feature-library',
+			baseDomain: 'code.dev-gutools.co.uk',
 		});
 		const template = Template.fromStack(stack);
 		expect(template.toJSON()).toMatchSnapshot();

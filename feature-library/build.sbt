@@ -9,6 +9,9 @@ lazy val root = (project in file("."))
     // -unchecked, -deprecation and -encoding are already added by the PlayScala plugin
     scalacOptions ++= Seq("-feature"),
     libraryDependencies ++= Seq(
+      ws,
+      "com.gu" %% "pan-domain-auth-play_3-0" % "23.2.0",
+      "software.amazon.awssdk" % "s3" % "2.54.2",
       "org.scalatestplus.play" %% "scalatestplus-play" % "7.0.2" % Test
     ),
     Universal / javaOptions ++= Seq("-Dpidfile.path=/dev/null"),

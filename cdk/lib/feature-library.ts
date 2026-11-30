@@ -11,18 +11,18 @@ import { type App, Duration, RemovalPolicy } from 'aws-cdk-lib';
 import { InstanceClass, InstanceSize, InstanceType } from 'aws-cdk-lib/aws-ec2';
 import { BlockPublicAccess, Bucket } from 'aws-cdk-lib/aws-s3';
 
-const app = 'feature-library';
-
 export interface FeatureLibraryProps extends GuStackProps {
-	domainName: string;
+	app: string;
+	baseDomain: string;
 }
 
 export class FeatureLibrary extends GuStack {
 	constructor(scope: App, id: string, props: FeatureLibraryProps) {
 		super(scope, id, props);
 
+		const domainName = `${props.app}.${props.baseDomain}`;
 		const configBucket = new Bucket(this, 'FeatureLibraryData', {
-			bucketName: `${app}-${props.stage.toLowerCase()}`,
+			bucketName: `${props.app}-${props.stage.toLowerCase()}`,
 			blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
 			removalPolicy: RemovalPolicy.RETAIN,
 		});
@@ -32,10 +32,14 @@ export class FeatureLibrary extends GuStack {
 				bucketName: configBucket.bucketName,
 				paths: ['conf/application.secret.conf'],
 			}),
+			new GuGetS3ObjectsPolicy(this, 'ReadPanDomainSettings', {
+				bucketName: 'pan-domain-auth-settings',
+				paths: [`${props.baseDomain}.settings`, `${props.baseDomain}.settings.public`],
+			}),
 		];
 
 		const ec2App = new GuEc2App(this, {
-			app,
+			app: props.app,
 			additionalPolicies: instanceAdditionPolicies,
 			access: { scope: AccessScope.PUBLIC },
 			applicationPort: 9000,
@@ -49,21 +53,21 @@ export class FeatureLibrary extends GuStack {
 			imageRecipe: 'editorial-tools-jammy-java25',
 			userData: {
 				distributable: {
-					fileName: `${app}.deb`,
+					fileName: `${props.app}.deb`,
 					executionStatement: [
 						`aws s3 cp 's3://${configBucket.bucketName}/conf/application.secret.conf' /etc/gu/application.secret.conf`,
-						`dpkg -i /${app}/${app}.deb`,
+						`dpkg -i /${props.app}/${props.app}.deb`,
 					].join('\n'),
 				},
 			},
-			certificateProps: { domainName: props.domainName },
+			certificateProps: { domainName: `${props.app}.${props.baseDomain}` },
 			scaling: { minimumInstances: 1, maximumInstances: 2 },
 			healthcheck: { path: '/management/healthcheck' },
 		});
 
 		new GuCname(this, 'DnsRecord', {
-			app,
-			domainName: props.domainName,
+			app: props.app,
+			domainName,
 			ttl: Duration.minutes(5),
 			// Trailing dot to match NS1 records fully-qualified format.
 			resourceRecord: `${ec2App.loadBalancer.loadBalancerDnsName}.`,

@@ -2,7 +2,10 @@
 + anyhost
 GET     /management/healthcheck     controllers.Management.healthCheck
 
-GET     /                          controllers.Default.redirect(to = "/library/")
-GET     /library                   controllers.Default.redirect(to = "/library/")
-GET     /library/                  controllers.Assets.at(path = "/public/library", file = "index.html")
-GET     /library/*file             controllers.Assets.at(path = "/public/library", file: String)
+GET     /oauthCallback             controllers.Login.oauthCallback
+GET     /logout                    controllers.Login.logout
+
+GET     /                          controllers.Library.redirectToLibrary
+GET     /library                   controllers.Library.redirectToLibrary
+GET     /library/                  controllers.Library.at(file = "index.html")
+GET     /library/*file             controllers.Library.at(file: String)

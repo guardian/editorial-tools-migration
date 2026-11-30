@@ -7,11 +7,13 @@ new FeatureLibrary(app, 'FeatureLibrary-euwest-1-CODE', {
 	stack: 'workflow',
 	stage: 'CODE',
 	env: { region: 'eu-west-1' },
-	domainName: 'feature-library.code.dev-gutools.co.uk',
+	app: 'feature-library',
+	baseDomain: 'code.dev-gutools.co.uk',
 });
 new FeatureLibrary(app, 'FeatureLibrary-euwest-1-PROD', {
 	stack: 'workflow',
 	stage: 'PROD',
 	env: { region: 'eu-west-1' },
-	domainName: 'feature-library.gutools.co.uk',
+	app: 'feature-library',
+	baseDomain: 'gutools.co.uk',
 });

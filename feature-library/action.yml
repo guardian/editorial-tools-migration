@@ -1,5 +1,5 @@
 name: Export feature library data
-description: Generate and upload a feature catalogue and recordings from Gherkin and a Playwright HTML report.
+description: Generate a feature catalogue and recordings from Gherkin and a Playwright HTML report, and upload them to Riff-Raff for deployment to catalogue/grid/ in the feature library bucket for each stage.
 
 inputs:
   features-directory:
@@ -8,23 +8,26 @@ inputs:
   report-directory:
     description: Playwright HTML report directory including index.html and its attachments.
     default: e2e-tests/playwright-report
-  artifact-name:
-    description: Artifact name; use a unique name for each matrix job or application.
-    default: feature-library-data
-  retention-days:
-    description: Days to retain the artifact, subject to repository retention limits.
-    default: '7'
+  project-name:
+    description: Riff-Raff project registered for the calling repository in guardian/riffraff-platform.
+    required: true
+  app-name:
+    description: Name of the application within the feature library.
+    required: true
+  role-arn:
+    description: Role used to upload the Riff-Raff build, typically secrets.GU_RIFF_RAFF_ROLE_ARN.
+    required: true
+  github-token:
+    description: Token used by Riff-Raff to comment on pull requests.
+    default: ${{ github.token }}
+  dry-run:
+    description: When 'true', print the Riff-Raff package instead of uploading it.
+    default: 'false'
 
 outputs:
   directory:
-    description: Absolute path to the generated data on the current runner.
+    description: Absolute path to the generated catalogue on the current runner.
     value: ${{ steps.export.outputs.directory }}
-  artifact-id:
-    description: ID of the uploaded artifact.
-    value: ${{ steps.upload.outputs.artifact-id }}
-  artifact-url:
-    description: Authenticated download URL for the artifact.
-    value: ${{ steps.upload.outputs.artifact-url }}
 
 runs:
   using: composite
@@ -48,20 +51,51 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         FEATURES_DIRECTORY: ${{ inputs.features-directory }}
         REPORT_DIRECTORY: ${{ inputs.report-directory }}
+        APP_NAME: ${{ inputs.app-name }}
       run: |
-        output_directory=$(mktemp -d "$RUNNER_TEMP/feature-library.XXXXXX")
+        package_directory=$(mktemp -d "$RUNNER_TEMP/feature-library.XXXXXX")
+        output_directory="$package_directory/catalogue/$APP_NAME"
         node "$ACTION_PATH/web/export.ts" \
           --features "$FEATURES_DIRECTORY" \
           --report "$REPORT_DIRECTORY" \
           --output "$output_directory"
+        printf 'package=%s\n' "$package_directory" >> "$GITHUB_OUTPUT"
         printf 'directory=%s\n' "$output_directory" >> "$GITHUB_OUTPUT"
 
-    - name: Upload data
-      id: upload
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+    - name: Upload to Riff-Raff
+      uses: guardian/actions-riff-raff@9b7f9fe778957e6dc3ef4ab70fec015119ccba83 # v4.3.7
       with:
-        name: ${{ inputs.artifact-name }}
-        path: ${{ steps.export.outputs.directory }}
-        if-no-files-found: error
-        compression-level: 0
-        retention-days: ${{ inputs.retention-days }}
+        projectName: ${{ inputs.project-name }}
+        roleArn: ${{ inputs.role-arn }}
+        githubToken: ${{ inputs.github-token }}
+        dryRun: ${{ inputs.dry-run }}
+        # Disabled prefixes keep keys exactly as staged: catalogue/grid/library.json and media/.
+        config: |
+          stacks:
+            - workflow
+          regions:
+            - eu-west-1
+          allowedStages:
+            - CODE
+            - PROD
+          deployments:
+            feature-library-catalogue:
+              type: aws-s3
+              parameters:
+                # Parameters are created by the FeatureLibrary CDK stack.
+                bucketSsmLookup: true
+                bucketSsmKeyStageParam:
+                  CODE: /CODE/workflow/feature-library/featureCatalogueBucketName
+                  PROD: /PROD/workflow/feature-library/featureCatalogueBucketName
+                prefixStack: false
+                prefixStage: false
+                prefixPackage: false
+                publicReadAcl: false
+                cacheControl: no-cache
+                mimeTypes:
+                  json: application/json
+                  webm: video/webm
+                  mp4: video/mp4
+        contentDirectories: |
+          feature-library-catalogue:
+            - ${{ steps.export.outputs.package }}
