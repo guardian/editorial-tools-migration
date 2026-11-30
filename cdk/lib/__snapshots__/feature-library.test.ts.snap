@@ -236,6 +236,23 @@ exports[`The FeatureLibrary stack matches the snapshot 1`] = `
       },
       "Type": "Guardian::DNS::RecordSet",
     },
+    "FeatureCatalogueBucketNameAC61EBA6": {
+      "Properties": {
+        "Name": "/CODE/workflow/feature-library/featureCatalogueBucketName",
+        "Tags": {
+          "App": "feature-library",
+          "Stack": "workflow",
+          "Stage": "CODE",
+          "gu:cdk:version": "TEST",
+          "gu:repo": "guardian/editorial-tools-migration",
+        },
+        "Type": "String",
+        "Value": {
+          "Ref": "FeatureLibraryData14FC2467",
+        },
+      },
+      "Type": "AWS::SSM::Parameter",
+    },
     "FeatureLibraryData14FC2467": {
       "DeletionPolicy": "Retain",
       "Properties": {

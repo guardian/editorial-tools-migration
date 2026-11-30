@@ -10,6 +10,7 @@ import { GuEc2App } from '@guardian/cdk/lib/patterns/ec2-app';
 import { type App, Duration, RemovalPolicy } from 'aws-cdk-lib';
 import { InstanceClass, InstanceSize, InstanceType } from 'aws-cdk-lib/aws-ec2';
 import { BlockPublicAccess, Bucket } from 'aws-cdk-lib/aws-s3';
+import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 
 export interface FeatureLibraryProps extends GuStackProps {
 	app: string;
@@ -25,6 +26,11 @@ export class FeatureLibrary extends GuStack {
 			bucketName: `${props.app}-${props.stage.toLowerCase()}`,
 			blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
 			removalPolicy: RemovalPolicy.RETAIN,
+		});
+
+		new StringParameter(this, 'FeatureCatalogueBucketName', {
+			parameterName: `/${props.stage}/${props.stack}/${props.app}/featureCatalogueBucketName`,
+			stringValue: configBucket.bucketName,
 		});
 
 		const instanceAdditionPolicies: GuPolicy[] = [
