@@ -1,0 +1,27 @@
+{
+  "name": "feature-library",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "build": "npm run typecheck && node web/build.ts",
+    "start": "npm run typecheck && node web/serve.ts",
+    "typecheck": "tsc --project web/tsconfig.json",
+    "test": "node --test web/library.test.ts",
+    "test:browser": "node --test web/app.test.ts"
+  },
+  "devDependencies": {
+    "@cucumber/gherkin": "^42.0.1",
+    "@cucumber/messages": "^34.2.1",
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.25.10",
+    "fflate": "^0.8.2",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "^5.9.3"
+  }
+}

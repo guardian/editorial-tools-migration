@@ -8,6 +8,16 @@ import play.api.test.Helpers.*
 class ManagementSpec extends PlaySpec with OneAppPerSuiteWithComponents {
   override def components: BuiltInComponents = new AppComponents(context)
 
+  "GET /" should {
+    "redirect to the feature library with a trailing slash" in {
+      for (path <- Seq("/", "/library")) {
+        val result = route(app, FakeRequest(GET, path)).value
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result) mustBe Some("/library/")
+      }
+    }
+  }
+
   "GET /management/healthcheck" should {
     "return 200 OK regardless of the Host header" in {
       val request = FakeRequest(GET, "/management/healthcheck").withHeaders(HOST -> "10.0.0.1")

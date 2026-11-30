@@ -1,3 +1,8 @@
 # Health check (load balancers call this with the instance IP as the Host header)
 + anyhost
 GET     /management/healthcheck     controllers.Management.healthCheck
+
+GET     /                          controllers.Default.redirect(to = "/library/")
+GET     /library                   controllers.Default.redirect(to = "/library/")
+GET     /library/                  controllers.Assets.at(path = "/public/library", file = "index.html")
+GET     /library/*file             controllers.Assets.at(path = "/public/library", file: String)

@@ -5,3 +5,6 @@ logs/
 .metals/
 .idea/
 metals.sbt
+conf/application.secret.conf
+node_modules/
+public/library/
