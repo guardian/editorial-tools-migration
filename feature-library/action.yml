@@ -1,0 +1,101 @@
+name: Export feature library data
+description: Generate a feature catalogue and recordings from Gherkin and a Playwright HTML report, and upload them to Riff-Raff for deployment to catalogue/grid/ in the feature library bucket for each stage.
+
+inputs:
+  features-directory:
+    description: Directory containing .feature files, relative to the caller workspace or absolute.
+    default: e2e-tests/features
+  report-directory:
+    description: Playwright HTML report directory including index.html and its attachments.
+    default: e2e-tests/playwright-report
+  project-name:
+    description: Riff-Raff project registered for the calling repository in guardian/riffraff-platform.
+    required: true
+  app-name:
+    description: Name of the application within the feature library.
+    required: true
+  role-arn:
+    description: Role used to upload the Riff-Raff build, typically secrets.GU_RIFF_RAFF_ROLE_ARN.
+    required: true
+  github-token:
+    description: Token used by Riff-Raff to comment on pull requests.
+    default: ${{ github.token }}
+  dry-run:
+    description: When 'true', print the Riff-Raff package instead of uploading it.
+    default: 'false'
+
+outputs:
+  directory:
+    description: Absolute path to the generated catalogue on the current runner.
+    value: ${{ steps.export.outputs.directory }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: '24'
+        package-manager-cache: false
+
+    - name: Install exporter dependencies
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: npm ci --prefix "$ACTION_PATH" --include=dev --ignore-scripts --no-audit --no-fund
+
+    - name: Export data
+      id: export
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        FEATURES_DIRECTORY: ${{ inputs.features-directory }}
+        REPORT_DIRECTORY: ${{ inputs.report-directory }}
+        APP_NAME: ${{ inputs.app-name }}
+      run: |
+        package_directory=$(mktemp -d "$RUNNER_TEMP/feature-library.XXXXXX")
+        output_directory="$package_directory/catalogue/$APP_NAME"
+        node "$ACTION_PATH/web/export.ts" \
+          --features "$FEATURES_DIRECTORY" \
+          --report "$REPORT_DIRECTORY" \
+          --output "$output_directory"
+        printf 'package=%s\n' "$package_directory" >> "$GITHUB_OUTPUT"
+        printf 'directory=%s\n' "$output_directory" >> "$GITHUB_OUTPUT"
+
+    - name: Upload to Riff-Raff
+      uses: guardian/actions-riff-raff@9b7f9fe778957e6dc3ef4ab70fec015119ccba83 # v4.3.7
+      with:
+        projectName: ${{ inputs.project-name }}
+        roleArn: ${{ inputs.role-arn }}
+        githubToken: ${{ inputs.github-token }}
+        dryRun: ${{ inputs.dry-run }}
+        # Disabled prefixes keep keys exactly as staged: catalogue/grid/library.json and media/.
+        config: |
+          stacks:
+            - workflow
+          regions:
+            - eu-west-1
+          allowedStages:
+            - CODE
+            - PROD
+          deployments:
+            feature-library-catalogue:
+              type: aws-s3
+              parameters:
+                # Parameters are created by the FeatureLibrary CDK stack.
+                bucketSsmLookup: true
+                bucketSsmKeyStageParam:
+                  CODE: /CODE/workflow/feature-library/featureCatalogueBucketName
+                  PROD: /PROD/workflow/feature-library/featureCatalogueBucketName
+                prefixStack: false
+                prefixStage: false
+                prefixPackage: false
+                publicReadAcl: false
+                cacheControl: no-cache
+                mimeTypes:
+                  json: application/json
+                  webm: video/webm
+                  mp4: video/mp4
+        contentDirectories: |
+          feature-library-catalogue:
+            - ${{ steps.export.outputs.package }}
