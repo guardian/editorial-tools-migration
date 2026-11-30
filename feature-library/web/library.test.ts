@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, symlink } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -7,6 +8,9 @@ import { strToU8, zipSync } from 'fflate';
 import { attachResults, createLibrary, decodeReport, parseFeature } from './library.ts';
 import type { ReportTest } from './library.ts';
 import { createStaticServer } from './serve.ts';
+import { buildLibrary } from './build.ts';
+import { exportLibrary } from './export.ts';
+import type { LibraryManifest } from './types.ts';
 
 const source = `Feature: Uploads
   Images for the newsroom.
@@ -177,6 +181,77 @@ test('builds without a report and only includes existing videos inside the repor
     assert.equal(recorded.media.size, 1);
     assert.equal(recorded.warnings.length, 2);
     assert.deepEqual(recorded.manifest.features[0].scenarios[0].runs[0].recordings.map((recording) => recording.available), [true, false, false]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('UI builds need no source data and leave supplied snapshots untouched', async () => {
+  const outputDir = await mkdtemp(path.join(os.tmpdir(), 'feature-library-ui-'));
+  try {
+    await buildLibrary(outputDir);
+    assert.deepEqual((await readdir(outputDir)).sort(), ['app.js', 'fonts', 'grid-logo.svg', 'index.html', 'styles.css']);
+    await writeFile(path.join(outputDir, 'library.json'), 'existing snapshot');
+    await mkdir(path.join(outputDir, 'media'));
+    await writeFile(path.join(outputDir, 'media/0123456789abcdef.webm'), 'existing recording');
+    await buildLibrary(outputDir);
+    assert.equal(await readFile(path.join(outputDir, 'library.json'), 'utf8'), 'existing snapshot');
+    assert.equal(await readFile(path.join(outputDir, 'media/0123456789abcdef.webm'), 'utf8'), 'existing recording');
+  } finally {
+    await rm(outputDir, { recursive: true, force: true });
+  }
+});
+
+test('exports a standalone data snapshot and prunes only obsolete generated recordings', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'feature-library-export-'));
+  try {
+    const featuresDir = path.join(root, 'source features');
+    const reportDir = path.join(root, 'html report');
+    const outputDir = path.join(root, 'export');
+    await mkdir(featuresDir);
+    await mkdir(path.join(reportDir, 'data'), { recursive: true });
+    await writeFile(path.join(featuresDir, 'upload.feature'), source);
+    const report = htmlReport([reportTest({ outcome: 'unexpected', results: [
+      { status: 'failed', attachments: [{ contentType: 'video/webm', path: 'data/video.webm' }] },
+    ] })]);
+    await writeFile(path.join(reportDir, 'index.html'), report);
+    await writeFile(path.join(reportDir, 'data/video.webm'), 'recorded video');
+    execFileSync(process.execPath, [
+      path.join(import.meta.dirname, 'export.ts'),
+      '--features', featuresDir, '--report', reportDir, '--output', outputDir,
+    ], { cwd: os.tmpdir() });
+    assert.deepEqual((await readdir(outputDir)).sort(), ['library.json', 'media']);
+    const manifest = JSON.parse(await readFile(path.join(outputDir, 'library.json'), 'utf8')) as LibraryManifest;
+    const scenario = manifest.features[0].scenarios[0];
+    assert.equal(scenario.status, 'failed');
+    const recording = scenario.runs[0].recordings[0];
+    assert.equal(recording.available, true);
+    assert.match(recording.src!, /^media\/[a-f0-9]{16}\.webm$/);
+    assert.equal(await readFile(path.join(outputDir, recording.src!), 'utf8'), 'recorded video');
+    assert.equal(await readFile(path.join(featuresDir, 'upload.feature'), 'utf8'), source);
+    assert.equal(await readFile(path.join(reportDir, 'index.html'), 'utf8'), report);
+    await writeFile(path.join(outputDir, 'media/keep.txt'), 'unrelated');
+    await writeFile(path.join(reportDir, 'index.html'), htmlReport([]));
+    await exportLibrary({ featuresDir, reportDir, outputDir });
+    assert.deepEqual(await readdir(path.join(outputDir, 'media')), ['keep.txt']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('CI export rejects missing or malformed reports without writing a snapshot', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'feature-library-invalid-export-'));
+  try {
+    const featuresDir = path.join(root, 'features');
+    const reportDir = path.join(root, 'report');
+    const outputDir = path.join(root, 'export');
+    await mkdir(featuresDir);
+    await mkdir(reportDir);
+    await writeFile(path.join(featuresDir, 'upload.feature'), source);
+    await assert.rejects(exportLibrary({ featuresDir, reportDir, outputDir }), { code: 'ENOENT' });
+    await writeFile(path.join(reportDir, 'index.html'), '<html>Not a Playwright report</html>');
+    await assert.rejects(exportLibrary({ featuresDir, reportDir, outputDir }), /archive not found/);
+    await assert.rejects(readdir(outputDir), { code: 'ENOENT' });
   } finally {
     await rm(root, { recursive: true, force: true });
   }

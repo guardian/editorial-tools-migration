@@ -25,6 +25,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+          cache-dependency-path: |
+            feature-library/package-lock.json
+            cdk/package-lock.json
+
+      - name: Feature library UI build and exporter tests
+        working-directory: feature-library
+        run: |
+          npm ci
+          npm test
+          npm run build
+
       - uses: guardian/setup-scala@c9f10cca1674ecb2ae7ee739786ef9f0cdb9d07c # v2.0.0
 
       - name: Scala build
@@ -33,12 +48,6 @@ jobs:
           sbt scalafmtCheckAll test Debian/packageBin
           # The instance user data installs /feature-library/feature-library.deb.
           mv target/feature-library_*_all.deb target/feature-library.deb
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .tool-versions
-          cache: npm
-          cache-dependency-path: cdk/package-lock.json
 
       - name: CDK build
         working-directory: cdk

@@ -5,6 +5,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "build": "npm run typecheck && node web/build.ts",
+    "export": "node web/export.ts",
     "start": "npm run typecheck && node web/serve.ts",
     "typecheck": "tsc --project web/tsconfig.json",
     "test": "node --test web/library.test.ts",
