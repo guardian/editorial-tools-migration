@@ -4,7 +4,7 @@ import HighchartsReact from 'highcharts-react-official';
 import { Button } from '@guardian/stand/Button';
 import { DatePicker } from '@guardian/stand/DatePicker';
 import { Typography } from '@guardian/stand/Typography';
-import { CalendarDate, getLocalTimeZone, type DateValue } from '@internationalized/date';
+import { CalendarDate, getLocalTimeZone, today, type DateValue } from '@internationalized/date';
 import type { AppStats } from './App.tsx';
 import { areaFill } from './areaFill.ts';
 
@@ -55,6 +55,8 @@ export default function RepoProgressChart({ repo, highlight }: RepoProgressChart
         return { dataMin: Math.min(...ts), dataMax: Math.max(...ts) };
     }, [repo]);
 
+    const rangeMax = Math.max(dataMax ?? 0, dateToMs(today(getLocalTimeZone()).add({ weeks: 1 })));
+
     const [preset, setPreset] = useState<PresetKey>(DEFAULT_PRESET);
     const [customFrom, setCustomFrom] = useState<number | null>(null);
     const [customTo, setCustomTo] = useState<number | null>(null);
@@ -62,12 +64,12 @@ export default function RepoProgressChart({ repo, highlight }: RepoProgressChart
     const { viewMin, viewMax } = useMemo<{ viewMin: number | undefined; viewMax: number | undefined }>(() => {
         if (dataMax == null || dataMin == null) return { viewMin: undefined, viewMax: undefined };
         if (preset === 'custom') {
-            return { viewMin: customFrom ?? dataMin, viewMax: customTo ?? dataMax };
+            return { viewMin: customFrom ?? dataMin, viewMax: customTo ?? rangeMax };
         }
         const p = RANGE_PRESETS.find((r) => r.key === preset);
-        if (!p || p.months == null) return { viewMin: dataMin, viewMax: dataMax };
-        return { viewMin: Math.max(dataMin, subMonths(dataMax, p.months)), viewMax: dataMax };
-    }, [preset, customFrom, customTo, dataMin, dataMax]);
+        if (!p || p.months == null) return { viewMin: dataMin, viewMax: rangeMax };
+        return { viewMin: Math.max(dataMin, subMonths(dataMax, p.months)), viewMax: rangeMax };
+    }, [preset, customFrom, customTo, dataMin, dataMax, rangeMax]);
 
     const options = useMemo<Highcharts.Options>(() => {
         const potential = repo.potentialScenarios;
@@ -230,7 +232,7 @@ export default function RepoProgressChart({ repo, highlight }: RepoProgressChart
                             onChange={(value) => {
                                 if (!value) return;
                                 setCustomFrom(dateToMs(value));
-                                setCustomTo((prev) => prev ?? viewMax ?? dataMax);
+                                setCustomTo((prev) => prev ?? viewMax ?? rangeMax);
                                 setPreset('custom');
                             }}
                         />
@@ -238,7 +240,7 @@ export default function RepoProgressChart({ repo, highlight }: RepoProgressChart
                             label="To"
                             value={viewMax != null ? msToDate(viewMax) : null}
                             minValue={viewMin != null ? msToDate(viewMin) : null}
-                            maxValue={msToDate(dataMax)}
+                            maxValue={msToDate(rangeMax)}
                             onChange={(value) => {
                                 if (!value) return;
                                 setCustomTo(dateToMs(value));

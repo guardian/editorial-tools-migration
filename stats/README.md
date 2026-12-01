@@ -50,6 +50,10 @@ the Angular/Knockout line count measured at that commit. The `baseline` and
 report and the dashboard) for every measured commit, so the percentage reflects
 source code retired over time.
 
+The dashboard's overview and per-repository progress charts extend their preset
+date ranges to one week after today so the latest commits are easier to see.
+Custom date ranges retain the selected end date.
+
 ### What counts as framework code
 
 JavaScript/TypeScript files are only counted when their imports show they belong
