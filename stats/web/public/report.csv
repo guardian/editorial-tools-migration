@@ -3797,3 +3797,9 @@ Fronts,Knockout,CSS,to_migrate,2868,9e5de3a6dbc942e9863d9ac1cda4c87c655f911e,217
 Fronts,Knockout,Migrated (TS/TSX),migrated,26753,9e5de3a6dbc942e9863d9ac1cda4c87c655f911e,2172,2026-12-02T09:25:17Z,12507,0.0
 Fronts,Knockout,Cucumber features,added,2,9e5de3a6dbc942e9863d9ac1cda4c87c655f911e,2172,2026-12-02T09:25:17Z,12507,0.0
 Fronts,Knockout,Cucumber implemented,implemented,2,9e5de3a6dbc942e9863d9ac1cda4c87c655f911e,2172,2026-12-02T09:25:17Z,12507,0.0
+Workflow,Angular,JavaScript,to_migrate,6053,d50dda8fa60df2187a345614a45580f13ba13603,648,2026-12-02T10:29:58Z,11717,0.0
+Workflow,Angular,HTML templates,to_migrate,2184,d50dda8fa60df2187a345614a45580f13ba13603,648,2026-12-02T10:29:58Z,11717,0.0
+Workflow,Angular,CSS,to_migrate,3655,d50dda8fa60df2187a345614a45580f13ba13603,648,2026-12-02T10:29:58Z,11717,0.0
+Workflow,Angular,Migrated (TS/TSX),migrated,143,d50dda8fa60df2187a345614a45580f13ba13603,648,2026-12-02T10:29:58Z,11717,0.0
+Workflow,Angular,Cucumber features,added,43,d50dda8fa60df2187a345614a45580f13ba13603,648,2026-12-02T10:29:58Z,11717,0.0
+Workflow,Angular,Cucumber implemented,implemented,43,d50dda8fa60df2187a345614a45580f13ba13603,648,2026-12-02T10:29:58Z,11717,0.0
