@@ -15,6 +15,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Called by update-stats-report.yml after it commits a new report.
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build and deploy
+        type: string
+        required: false
+        default: ""
 
 jobs:
   deploy:
@@ -28,6 +36,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-node@v4
         with:

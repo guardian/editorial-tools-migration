@@ -95,3 +95,42 @@ python3 count_frontend_loc.py --history \
 - By default only commits not already present in the CSV are appended, so reruns
   are incremental. Pass `--overwrite` to regenerate the whole history.
 
+### Automated updates
+
+The [Update stats report](../.github/workflows/update-stats-report.yml) workflow
+runs history mode (`--history --refresh`), commits any new rows in
+`web/public/report.csv` to `main` and then redeploys the dashboard via
+[Deploy stats site](../.github/workflows/deploy-stats-site.yml).
+
+It runs:
+
+- **Hourly.** It first resolves each source repo's `HEAD` with `git ls-remote`
+  and skips the run if none have changed since the last successful run (the
+  cached clones are keyed on those commits), so most runs finish in seconds.
+- **On demand** from the Actions tab (`workflow_dispatch`); tick _force_ to run
+  even when no source repo has changed.
+- **When a source repo dispatches `source-repo-updated`.** GitHub can't trigger
+  a workflow from a push to another repository, so to update immediately rather
+  than within the hour, add a workflow like this to a source repo. It needs a
+  secret holding a token (e.g. a fine-grained PAT or GitHub App token) with
+  `contents: write` on `guardian/editorial-tools-migration`:
+
+  ```yaml
+  name: Notify migration stats
+  on:
+    push:
+      branches: [main]
+  jobs:
+    notify:
+      runs-on: ubuntu-latest
+      steps:
+        - run: >-
+            gh api repos/guardian/editorial-tools-migration/dispatches
+            -f event_type=source-repo-updated
+          env:
+            GH_TOKEN: ${{ secrets.MIGRATION_STATS_DISPATCH_TOKEN }}
+  ```
+
+The workflow pushes straight to `main` with `GITHUB_TOKEN`, so it will fail if
+a ruleset blocking pushes to `main` is enforced unless `github-actions` is added
+as a bypass actor.

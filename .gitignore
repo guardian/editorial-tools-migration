@@ -5,3 +5,6 @@ __pycache__/
 
 # TypeScript
 *.tsbuildinfo
+
+# Cached source repo clones (stats/count_frontend_loc.py)
+stats/.repos/
