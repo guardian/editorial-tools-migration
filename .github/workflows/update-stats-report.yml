@@ -1,0 +1,133 @@
+name: Update stats report
+
+# Refreshes the cached clones of the source repositories, appends any newly
+# merged PRs to stats/web/public/report.csv (history mode), commits the CSV to
+# main and redeploys the dashboard.
+#
+# Triggers:
+#   - hourly schedule. A cheap `git ls-remote` check skips the run when none of
+#     the source repos have changed since the last successful run.
+#   - `repository_dispatch` (type `source-repo-updated`), so a source repo can
+#     trigger an immediate update when its main branch changes (see README).
+#   - manual `workflow_dispatch`, optionally forcing a run.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  repository_dispatch:
+    types: [source-repo-updated]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Run even if no source repository has changed
+        type: boolean
+        default: false
+
+concurrency:
+  group: update-stats-report
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    defaults:
+      run:
+        working-directory: stats
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: stats/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Resolve source repository heads
+        id: heads
+        run: |
+          urls=$(python3 -c 'from count_frontend_loc import REPOS; print("\n".join(r.url for r in REPOS))')
+          heads=""
+          for url in $urls; do
+            sha=$(git ls-remote "$url" HEAD | cut -f1)
+            [ -n "$sha" ] || { echo "::error::Could not resolve HEAD of $url"; exit 1; }
+            heads+="$url $sha"$'\n'
+          done
+          echo "$heads"
+          echo "key=source-repos-$(echo "$heads" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      # The cache holds the full clones (so runs only fetch new commits). An
+      # exact key hit means every source repo is at the same commit as the
+      # last successful run, so there is nothing new to record.
+      - name: Restore cached clones
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: stats/.repos
+          key: ${{ steps.heads.outputs.key }}
+          restore-keys: source-repos-
+
+      - name: Generate report
+        id: report
+        if: steps.cache.outputs.cache-hit != 'true' || inputs.force
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The script logs per-repo errors and carries on; flag them so the
+        # cache key isn't saved and the next run retries.
+        run: |
+          python3 count_frontend_loc.py --history --refresh 2>&1 | tee "$RUNNER_TEMP/report.log"
+          if grep -q "ERROR" "$RUNNER_TEMP/report.log"; then
+            echo "::warning::Some repositories failed to update; see log above"
+            echo "clean=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "clean=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit report
+        id: commit
+        if: steps.report.outcome == 'success'
+        run: |
+          if git diff --quiet -- web/public/report.csv; then
+            echo "Report unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/report.csv
+          git commit -m "Update migration report incrementally for $(date -u +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Save cached clones
+        if: >-
+          steps.commit.outcome == 'success' &&
+          steps.report.outputs.clean == 'true' &&
+          steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: stats/.repos
+          key: ${{ steps.heads.outputs.key }}
+
+  # Pushes made with GITHUB_TOKEN don't trigger other workflows, so deploy the
+  # updated dashboard explicitly.
+  deploy:
+    needs: update
+    if: needs.update.outputs.sha != ''
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/deploy-stats-site.yml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+    secrets: inherit
