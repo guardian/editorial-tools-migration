@@ -99,8 +99,11 @@ python3 count_frontend_loc.py --history \
 
 The [Update stats report](../.github/workflows/update-stats-report.yml) workflow
 runs history mode (`--history --refresh`), commits any new rows in
-`web/public/report.csv` to `main` and then redeploys the dashboard via
-[Deploy stats site](../.github/workflows/deploy-stats-site.yml).
+`web/public/report.csv` to `main` and then redeploys the dashboard by
+dispatching a [Deploy stats site](../.github/workflows/deploy-stats-site.yml)
+run. (It's dispatched rather than called as a reusable workflow because a called
+workflow inherits the caller's run number, which Riff-Raff uses as the build
+number, so those builds would never be picked up as the latest.)
 
 It runs:
 
