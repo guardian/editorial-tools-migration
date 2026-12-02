@@ -119,15 +119,22 @@ jobs:
           key: ${{ steps.heads.outputs.key }}
 
   # Pushes made with GITHUB_TOKEN don't trigger other workflows, so deploy the
-  # updated dashboard explicitly.
+  # updated dashboard explicitly. This dispatches a separate run rather than
+  # calling the deploy workflow as a reusable workflow: a called workflow
+  # inherits this workflow's GITHUB_RUN_NUMBER, which Riff-Raff uses as the
+  # build number, so those builds would clash with (and sit below) the deploy
+  # workflow's own build numbers and never be picked up.
   deploy:
     needs: update
     if: needs.update.outputs.sha != ''
+    runs-on: ubuntu-latest
     permissions:
-      id-token: write
-      contents: read
-      pull-requests: write
-    uses: ./.github/workflows/deploy-stats-site.yml
-    with:
-      ref: ${{ needs.update.outputs.sha }}
-    secrets: inherit
+      actions: write
+    steps:
+      - name: Trigger Deploy stats site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh workflow run deploy-stats-site.yml
+          --repo "$GITHUB_REPOSITORY"
+          --ref main
