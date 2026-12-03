@@ -3875,3 +3875,15 @@ Fronts,Knockout,CSS,to_migrate,2868,2614d9075da3b995e1a6c260e31b508623f159ad,218
 Fronts,Knockout,Migrated (TS/TSX),migrated,26753,2614d9075da3b995e1a6c260e31b508623f159ad,2183,2026-12-03T09:35:40Z,12507,0.0
 Fronts,Knockout,Cucumber features,added,14,2614d9075da3b995e1a6c260e31b508623f159ad,2183,2026-12-03T09:35:40Z,12507,0.0
 Fronts,Knockout,Cucumber implemented,implemented,14,2614d9075da3b995e1a6c260e31b508623f159ad,2183,2026-12-03T09:35:40Z,12507,0.0
+Fronts,Knockout,JavaScript,to_migrate,8199,2eb28d0b7cb73218869759db1aefabda5cda953d,2199,2026-12-03T11:13:41Z,12507,0.0
+Fronts,Knockout,HTML templates,to_migrate,1514,2eb28d0b7cb73218869759db1aefabda5cda953d,2199,2026-12-03T11:13:41Z,12507,0.0
+Fronts,Knockout,CSS,to_migrate,2868,2eb28d0b7cb73218869759db1aefabda5cda953d,2199,2026-12-03T11:13:41Z,12507,0.0
+Fronts,Knockout,Migrated (TS/TSX),migrated,26753,2eb28d0b7cb73218869759db1aefabda5cda953d,2199,2026-12-03T11:13:41Z,12507,0.0
+Fronts,Knockout,Cucumber features,added,14,2eb28d0b7cb73218869759db1aefabda5cda953d,2199,2026-12-03T11:13:41Z,12507,0.0
+Fronts,Knockout,Cucumber implemented,implemented,14,2eb28d0b7cb73218869759db1aefabda5cda953d,2199,2026-12-03T11:13:41Z,12507,0.0
+Fronts,Knockout,JavaScript,to_migrate,8199,52f60e04293a59c354dd351fb1ed418a2bd0f4c6,2204,2026-12-03T11:19:08Z,12507,0.0
+Fronts,Knockout,HTML templates,to_migrate,1514,52f60e04293a59c354dd351fb1ed418a2bd0f4c6,2204,2026-12-03T11:19:08Z,12507,0.0
+Fronts,Knockout,CSS,to_migrate,2868,52f60e04293a59c354dd351fb1ed418a2bd0f4c6,2204,2026-12-03T11:19:08Z,12507,0.0
+Fronts,Knockout,Migrated (TS/TSX),migrated,26753,52f60e04293a59c354dd351fb1ed418a2bd0f4c6,2204,2026-12-03T11:19:08Z,12507,0.0
+Fronts,Knockout,Cucumber features,added,14,52f60e04293a59c354dd351fb1ed418a2bd0f4c6,2204,2026-12-03T11:19:08Z,12507,0.0
+Fronts,Knockout,Cucumber implemented,implemented,14,52f60e04293a59c354dd351fb1ed418a2bd0f4c6,2204,2026-12-03T11:19:08Z,12507,0.0
