@@ -3959,3 +3959,15 @@ Grid,Angular,CSS,to_migrate,6005,6513852ed1aa6b832cab81b2f38efe2117ae0a88,5259,2
 Grid,Angular,Migrated (TS/TSX),migrated,4831,6513852ed1aa6b832cab81b2f38efe2117ae0a88,5259,2026-12-04T10:41:51Z,24896,0.0
 Grid,Angular,Cucumber features,added,442,6513852ed1aa6b832cab81b2f38efe2117ae0a88,5259,2026-12-04T10:41:51Z,24896,0.0
 Grid,Angular,Cucumber implemented,implemented,320,6513852ed1aa6b832cab81b2f38efe2117ae0a88,5259,2026-12-04T10:41:51Z,24896,0.0
+Restorer,Angular,JavaScript,to_migrate,0,9e1fb81e75ba5c0c3f5f8bf95d6a2097ad7a5709,302,2026-12-04T11:34:13Z,3393,100.0
+Restorer,Angular,HTML templates,to_migrate,0,9e1fb81e75ba5c0c3f5f8bf95d6a2097ad7a5709,302,2026-12-04T11:34:13Z,3393,100.0
+Restorer,Angular,CSS,to_migrate,0,9e1fb81e75ba5c0c3f5f8bf95d6a2097ad7a5709,302,2026-12-04T11:34:13Z,3393,100.0
+Restorer,Angular,Migrated (TS/TSX),migrated,3053,9e1fb81e75ba5c0c3f5f8bf95d6a2097ad7a5709,302,2026-12-04T11:34:13Z,3393,100.0
+Restorer,Angular,Cucumber features,added,69,9e1fb81e75ba5c0c3f5f8bf95d6a2097ad7a5709,302,2026-12-04T11:34:13Z,3393,100.0
+Restorer,Angular,Cucumber implemented,implemented,69,9e1fb81e75ba5c0c3f5f8bf95d6a2097ad7a5709,302,2026-12-04T11:34:13Z,3393,100.0
+Restorer,Angular,JavaScript,to_migrate,0,c2fb29d739cd69de43d3a96265e3cf970bde88dd,303,2026-12-04T12:19:18Z,3393,100.0
+Restorer,Angular,HTML templates,to_migrate,0,c2fb29d739cd69de43d3a96265e3cf970bde88dd,303,2026-12-04T12:19:18Z,3393,100.0
+Restorer,Angular,CSS,to_migrate,0,c2fb29d739cd69de43d3a96265e3cf970bde88dd,303,2026-12-04T12:19:18Z,3393,100.0
+Restorer,Angular,Migrated (TS/TSX),migrated,3053,c2fb29d739cd69de43d3a96265e3cf970bde88dd,303,2026-12-04T12:19:18Z,3393,100.0
+Restorer,Angular,Cucumber features,added,69,c2fb29d739cd69de43d3a96265e3cf970bde88dd,303,2026-12-04T12:19:18Z,3393,100.0
+Restorer,Angular,Cucumber implemented,implemented,69,c2fb29d739cd69de43d3a96265e3cf970bde88dd,303,2026-12-04T12:19:18Z,3393,100.0
