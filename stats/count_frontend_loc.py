@@ -421,23 +421,72 @@ STEP_DEF_RE = re.compile(
     r"""(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`"""
     r"""|/((?:[^/\\\n]|\\.)*)/[a-z]*)"""
 )
-_PARAM_RE = re.compile(r"\{[^}]*\}")
 # Tags marking scenarios that are written but not actually implemented yet.
 NOT_IMPLEMENTED_TAGS = {"@pending", "@todo", "@wip", "@skip", "@manual", "@ignore"}
 
 
-def _cucumber_expr_to_regex(expr: str) -> "re.Pattern[str]":
-    """Convert a Cucumber expression to a regex; parameters match leniently."""
+def _cucumber_term_to_regex(term: str) -> str:
+    """Regex for Cucumber text without alternation: {params}, (optional), \\escapes."""
+    out: list[str] = []
+    i = 0
+    while i < len(term):
+        ch = term[i]
+        if ch == "\\" and i + 1 < len(term):
+            out.append(re.escape(term[i + 1]))
+            i += 2
+        elif ch == "{" and (end := term.find("}", i)) != -1:
+            out.append("(.+?)")  # parameters match leniently
+            i = end + 1
+        elif ch == "(" and (end := term.find(")", i)) != -1:
+            out.append(f"(?:{_cucumber_term_to_regex(term[i + 1:end])})?")
+            i = end + 1
+        else:
+            out.append(re.escape(ch))
+            i += 1
+    return "".join(out)
+
+
+def _split_words(expr: str) -> list[str]:
+    """Split on whitespace outside (optional text), keeping the separators."""
     parts: list[str] = []
-    last = 0
-    for m in _PARAM_RE.finditer(expr):
-        parts.append(re.escape(expr[last:m.start()]))
-        parts.append("(.+?)")
-        last = m.end()
-    parts.append(re.escape(expr[last:]))
-    # Cucumber optional text "(s)" -> "(?:s)?" (parens are escaped by re.escape).
-    pattern = re.sub(r"\\\((.*?)\\\)", r"(?:\1)?", "".join(parts))
-    return re.compile("^" + pattern + "$")
+    start = depth = 0
+    i = 0
+    while i < len(expr):
+        ch = expr[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch.isspace() and depth == 0:
+            parts += [expr[start:i], ch]
+            start = i + 1
+        i += 1
+    parts.append(expr[start:])
+    return parts
+
+
+def _cucumber_expr_to_regex(expr: str) -> "re.Pattern[str]":
+    """Convert a Cucumber expression to a regex.
+
+    Supports parameters ({string}, custom types), optional text ("open(ed)"),
+    alternation within a word ("a/an", "the/that") and backslash escapes.
+    """
+    parts: list[str] = []
+    for chunk in _split_words(expr):
+        alternatives = re.split(r"(?<!\\)/", chunk)
+        if len(alternatives) > 1:
+            parts.append("(?:" + "|".join(_cucumber_term_to_regex(a) for a in alternatives) + ")")
+        else:
+            parts.append(_cucumber_term_to_regex(chunk))
+    return re.compile("^" + "".join(parts) + "$")
+
+
+def _unescape_js_string(text: str) -> str:
+    """Undo JS string escapes, so 'label\\\\(s)' reaches Cucumber as 'label\\(s)'."""
+    return re.sub(r"\\(.)", r"\1", text)
 
 
 def is_step_file(path: Path, repo_root: Path) -> bool:
@@ -460,7 +509,7 @@ def collect_step_patterns(repo_root: Path) -> list["re.Pattern[str]"]:
             try:
                 patterns.append(
                     re.compile(regex) if regex is not None
-                    else _cucumber_expr_to_regex(expr)
+                    else _cucumber_expr_to_regex(_unescape_js_string(expr))
                 )
             except re.error:
                 continue
