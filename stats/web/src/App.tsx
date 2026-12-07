@@ -194,10 +194,15 @@ export default function App() {
       else s.toMigrate += lines;
     }
 
+    // JS + HTML lines at each app's baseline commit (its earliest sample).
+    const baselineCode = new Map<string, number>();
+
     // Progress is measured by how much of the baseline Angular/Knockout code has
     // been removed (baseline - current), not from React added.
     const appList: AppStats[] = [...apps.values()].map((a) => {
       const samples = [...a.samples.values()].sort((x, y) => (x.t || 0) - (y.t || 0));
+      const first = samples[0]?.categories ?? {};
+      baselineCode.set(a.app, (first['JavaScript'] || 0) + (first['HTML templates'] || 0));
       const latest = samples[samples.length - 1];
       const baseline = latest?.baseline ?? 0;
       const toMigrate = latest?.toMigrate ?? 0;
@@ -263,10 +268,13 @@ export default function App() {
 
     // Benchmark scenarios-per-line from the completed Restorer migration, then
     // estimate each app's potential scenario count from its baseline LOC.
+    // Only JS + HTML lines are used: behaviour lives there, and CSS share varies
+    // widely (45% of Restorer's baseline vs 23% of Grid's), which would skew it.
     const restorer = appList.find((a) => a.app === 'Restorer');
-    const scenarioRatio = restorer && restorer.baseline ? restorer.cucumber / restorer.baseline : 0;
+    const restorerCode = restorer ? baselineCode.get(restorer.app) ?? 0 : 0;
+    const scenarioRatio = restorer && restorerCode ? restorer.cucumber / restorerCode : 0;
     for (const a of appList) {
-      a.potentialScenarios = Math.round(scenarioRatio * a.baseline);
+      a.potentialScenarios = Math.round(scenarioRatio * (baselineCode.get(a.app) ?? 0));
       a.scenariosPct = a.potentialScenarios ? clampPercent((a.cucumber / a.potentialScenarios) * 100) : 0;
       a.implementedPct = a.potentialScenarios ? clampPercent((a.implemented / a.potentialScenarios) * 100) : 0;
     }
