@@ -12,6 +12,12 @@ import { AppTopBar } from './components/AppTopBar.tsx';
 
 export const MIGRATED_CATEGORY = 'Migrated (TS/TSX)';
 export const TO_MIGRATE_CATEGORIES = ['JavaScript', 'HTML templates', 'CSS'];
+const SCENARIO_BENCHMARK = 'Grid';
+// Measured browser function coverage for the benchmark's e2e suite, from the
+// guardian/grid "Features UI" coverage-reports artifact (run 47854365796,
+// commit 21652a369, 2026-12-07). `idle` is the lowest single-feature coverage
+// (image-usages), standing in for just loading the app.
+const BENCHMARK_COVERAGE = { scenarios: 442, functionsPct: 67.37, idleFunctionsPct: 19.72 };
 
 type CsvRow = Record<string, string | undefined>;
 
@@ -266,15 +272,20 @@ export default function App() {
       : 0;
     totals.migratedFromBaseline = Math.max(0, totals.baseline - totals.toMigrate);
 
-    // Benchmark scenarios-per-line from the completed Restorer migration, then
-    // estimate each app's potential scenario count from its baseline LOC.
+    // Estimate each app's potential scenario count by applying Grid's
+    // scenarios-per-line ratio to that app's own baseline LOC (Grid has the
+    // largest code and test sample). Grid's scenarios only cover part of the
+    // code that needs interaction, so scale its count up to full coverage:
+    //   covered share = (measured - idle) / (100 - idle)
+    //   potential     = scenarios measured / covered share
     // Only JS + HTML lines are used: behaviour lives there, and CSS share varies
     // widely (45% of Restorer's baseline vs 23% of Grid's), which would skew it.
-    const restorer = appList.find((a) => a.app === 'Restorer');
-    const restorerCode = restorer ? baselineCode.get(restorer.app) ?? 0 : 0;
-    const scenarioRatio = restorer && restorerCode ? restorer.cucumber / restorerCode : 0;
+    const { scenarios, functionsPct, idleFunctionsPct } = BENCHMARK_COVERAGE;
+    const coveredShare = (functionsPct - idleFunctionsPct) / (100 - idleFunctionsPct);
+    const benchCode = baselineCode.get(SCENARIO_BENCHMARK) ?? 0;
+    const ratio = benchCode && coveredShare > 0 ? scenarios / coveredShare / benchCode : 0;
     for (const a of appList) {
-      a.potentialScenarios = Math.round(scenarioRatio * (baselineCode.get(a.app) ?? 0));
+      a.potentialScenarios = Math.round(ratio * (baselineCode.get(a.app) ?? 0));
       a.scenariosPct = a.potentialScenarios ? clampPercent((a.cucumber / a.potentialScenarios) * 100) : 0;
       a.implementedPct = a.potentialScenarios ? clampPercent((a.implemented / a.potentialScenarios) * 100) : 0;
     }
