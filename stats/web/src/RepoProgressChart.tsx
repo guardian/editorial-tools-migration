@@ -73,6 +73,15 @@ export default function RepoProgressChart({ repo, highlight }: RepoProgressChart
 
     const options = useMemo<Highcharts.Options>(() => {
         const potential = repo.potentialScenarios;
+        // The repo's state at the highlighted commit (latest sample at or before it).
+        const highlightPoint =
+            highlight != null
+                ? [...repo.series].reverse().find((p) => p.t <= highlight.t) ?? null
+                : null;
+        const highlightPercent =
+            highlightPoint && potential
+                ? clampPercent((highlightPoint.cucumber / potential) * 100)
+                : 0;
         const series: Highcharts.SeriesOptionsType[] = [
             {
                 type: 'area' as const,
@@ -127,62 +136,98 @@ export default function RepoProgressChart({ repo, highlight }: RepoProgressChart
                 lineColor: '#334155',
                 tickColor: '#334155',
                 labels: { style: { color: '#94a3b8' } },
-                plotLines:
-                    highlight != null
-                        ? (() => {
-                              const axisMin = viewMin ?? dataMin ?? highlight.t;
-                              const axisMax = viewMax ?? dataMax ?? highlight.t;
-                              const span = axisMax - axisMin;
-                              // Flip the label to the left of the line near the right edge.
-                              const alignRight = span > 0 && (highlight.t - axisMin) / span > 0.7;
-                              const line1 = [
-                                  highlight.commit ? highlight.commit.slice(0, 7) : null,
-                                  highlight.pr ? `#${highlight.pr}` : null,
-                              ]
-                                  .filter(Boolean)
-                                  .join(' · ');
-                              const line2 = new Date(highlight.t).toLocaleDateString('en-GB', {
-                                  day: 'numeric',
-                                  month: 'short',
-                                  year: 'numeric',
-                              });
-                              return [
-                                  {
-                                      value: highlight.t,
-                                      color: '#0f172a',
-                                      width: 2,
-                                      dashStyle: 'Dash' as const,
-                                      zIndex: 4,
-                                      label: {
-                                          text: [line1, line2].filter(Boolean).join('<br/>'),
-                                          rotation: 0,
-                                          align: alignRight ? ('right' as const) : ('left' as const),
-                                          x: alignRight ? -6 : 6,
-                                          y: 14,
-                                          style: {
-                                              color: '#0f172a',
-                                              fontSize: '0.7rem',
-                                              fontWeight: '600',
-                                              textAlign: alignRight ? 'right' : 'left',
-                                          },
+                plotLines: highlightPoint
+                    ? (() => {
+                          const axisMin = viewMin ?? dataMin ?? highlightPoint.t;
+                          const axisMax = viewMax ?? dataMax ?? highlightPoint.t;
+                          const span = axisMax - axisMin;
+                          // Flip the label to the left of the line near the right edge.
+                          const alignRight = span > 0 && (highlightPoint.t - axisMin) / span > 0.7;
+                          const meta = [
+                              highlight?.commit ? highlight.commit.slice(0, 7) : null,
+                              highlight?.pr ? `#${highlight.pr}` : null,
+                          ]
+                              .filter(Boolean)
+                              .join(' · ');
+                          const date = new Date(highlight?.t ?? highlightPoint.t).toLocaleDateString(
+                              'en-GB',
+                              { day: 'numeric', month: 'short', year: 'numeric' },
+                          );
+                          const labelText = [
+                              `<b>${highlightPoint.cucumber} scenarios added</b>`,
+                              // Before migration starts, report test-scenario progress instead.
+                              highlightPoint.percentComplete > 0
+                                  ? `${highlightPoint.percentComplete.toFixed(1)}% complete`
+                                  : `${highlightPercent.toFixed(1)}% scenarios complete`,
+                              meta,
+                              date,
+                          ]
+                              .filter(Boolean)
+                              .join('<br/>');
+                          return [
+                              {
+                                  value: highlightPoint.t,
+                                  color: 'rgba(15, 23, 42, 0.3)',
+                                  width: 2,
+                                  dashStyle: 'Dash' as const,
+                                  zIndex: 4,
+                                  label: {
+                                      text: labelText,
+                                      rotation: 0,
+                                      align: alignRight ? ('right' as const) : ('left' as const),
+                                      x: alignRight ? -6 : 6,
+                                      y: 14,
+                                      style: {
+                                          color: 'rgba(15, 23, 42, 0.75)',
+                                          fontSize: '0.7rem',
+                                          fontWeight: '400',
+                                          textAlign: alignRight ? 'right' : 'left',
                                       },
                                   },
-                              ];
-                          })()
-                        : [],
+                              },
+                          ];
+                      })()
+                    : [],
             },
-            yAxis: {
-                min: 0,
-                max: 100,
-                title: { text: 'Percent', style: { color: '#94a3b8' } },
-                gridLineColor: '#243044',
-                labels: {
-                    style: { color: '#94a3b8' },
-                    formatter() {
-                        return `${this.value}%`;
+            yAxis: [
+                {
+                    min: 0,
+                    max: 100,
+                    plotLines: highlightPoint
+                        ? [
+                              {
+                                  value: highlightPercent,
+                                  color: 'rgba(56, 189, 248, 0.45)',
+                                  width: 2,
+                                  dashStyle: 'Dash' as const,
+                                  zIndex: 4,
+                              },
+                          ]
+                        : [],
+                    title: { text: 'Percent', style: { color: '#94a3b8' } },
+                    gridLineColor: '#243044',
+                    labels: {
+                        style: { color: '#94a3b8' },
+                        formatter() {
+                            return `${this.value}%`;
+                        },
                     },
                 },
-            },
+                {
+                    // Mirrors the percent axis, labelled as scenario counts out of the potential.
+                    linkedTo: 0,
+                    opposite: true,
+                    visible: potential > 0,
+                    gridLineWidth: 0,
+                    title: { text: 'Scenarios added', style: { color: '#38bdf8' } },
+                    labels: {
+                        style: { color: '#38bdf8' },
+                        formatter() {
+                            return `${Math.round((Number(this.value) / 100) * potential)}`;
+                        },
+                    },
+                },
+            ],
             tooltip: {
                 backgroundColor: '#1e293b',
                 borderColor: '#334155',
