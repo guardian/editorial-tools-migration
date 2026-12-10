@@ -4157,3 +4157,9 @@ Restorer,Angular,CSS,to_migrate,0,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2
 Restorer,Angular,Migrated (TS/TSX),migrated,3363,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
 Restorer,Angular,Cucumber features,added,69,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
 Restorer,Angular,Cucumber implemented,implemented,69,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
+Fronts,Knockout,JavaScript,to_migrate,8199,fcd4d4150a6613ffa2a1be3036b73cd07b302441,2223,2026-12-10T14:02:41Z,12507,0.0
+Fronts,Knockout,HTML templates,to_migrate,1514,fcd4d4150a6613ffa2a1be3036b73cd07b302441,2223,2026-12-10T14:02:41Z,12507,0.0
+Fronts,Knockout,CSS,to_migrate,2868,fcd4d4150a6613ffa2a1be3036b73cd07b302441,2223,2026-12-10T14:02:41Z,12507,0.0
+Fronts,Knockout,Migrated (TS/TSX),migrated,26753,fcd4d4150a6613ffa2a1be3036b73cd07b302441,2223,2026-12-10T14:02:41Z,12507,0.0
+Fronts,Knockout,Cucumber features,added,20,fcd4d4150a6613ffa2a1be3036b73cd07b302441,2223,2026-12-10T14:02:41Z,12507,0.0
+Fronts,Knockout,Cucumber implemented,implemented,20,fcd4d4150a6613ffa2a1be3036b73cd07b302441,2223,2026-12-10T14:02:41Z,12507,0.0
