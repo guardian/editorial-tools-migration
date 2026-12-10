@@ -4127,3 +4127,33 @@ Restorer,Angular,CSS,to_migrate,0,7996a1fa9ce97230b57f0a0970c6d88247998bfd,320,2
 Restorer,Angular,Migrated (TS/TSX),migrated,3053,7996a1fa9ce97230b57f0a0970c6d88247998bfd,320,2026-12-09T15:47:23Z,3393,100.0
 Restorer,Angular,Cucumber features,added,69,7996a1fa9ce97230b57f0a0970c6d88247998bfd,320,2026-12-09T15:47:23Z,3393,100.0
 Restorer,Angular,Cucumber implemented,implemented,69,7996a1fa9ce97230b57f0a0970c6d88247998bfd,320,2026-12-09T15:47:23Z,3393,100.0
+Grid,Angular,JavaScript,to_migrate,14366,03a0b96233b9de34da794ad457f01df19ee91e65,5335,2026-12-10T12:06:24Z,24896,0.0
+Grid,Angular,HTML templates,to_migrate,4924,03a0b96233b9de34da794ad457f01df19ee91e65,5335,2026-12-10T12:06:24Z,24896,0.0
+Grid,Angular,CSS,to_migrate,6005,03a0b96233b9de34da794ad457f01df19ee91e65,5335,2026-12-10T12:06:24Z,24896,0.0
+Grid,Angular,Migrated (TS/TSX),migrated,4857,03a0b96233b9de34da794ad457f01df19ee91e65,5335,2026-12-10T12:06:24Z,24896,0.0
+Grid,Angular,Cucumber features,added,538,03a0b96233b9de34da794ad457f01df19ee91e65,5335,2026-12-10T12:06:24Z,24896,0.0
+Grid,Angular,Cucumber implemented,implemented,536,03a0b96233b9de34da794ad457f01df19ee91e65,5335,2026-12-10T12:06:24Z,24896,0.0
+Grid,Angular,JavaScript,to_migrate,14366,6779ccdbf7ebed7738e179c684a0c4684e190daa,5361,2026-12-10T12:15:59Z,24896,0.0
+Grid,Angular,HTML templates,to_migrate,4924,6779ccdbf7ebed7738e179c684a0c4684e190daa,5361,2026-12-10T12:15:59Z,24896,0.0
+Grid,Angular,CSS,to_migrate,6005,6779ccdbf7ebed7738e179c684a0c4684e190daa,5361,2026-12-10T12:15:59Z,24896,0.0
+Grid,Angular,Migrated (TS/TSX),migrated,4857,6779ccdbf7ebed7738e179c684a0c4684e190daa,5361,2026-12-10T12:15:59Z,24896,0.0
+Grid,Angular,Cucumber features,added,538,6779ccdbf7ebed7738e179c684a0c4684e190daa,5361,2026-12-10T12:15:59Z,24896,0.0
+Grid,Angular,Cucumber implemented,implemented,536,6779ccdbf7ebed7738e179c684a0c4684e190daa,5361,2026-12-10T12:15:59Z,24896,0.0
+Grid,Angular,JavaScript,to_migrate,14366,5f15d50891cc61fd536e18b66b3641ee9d0bddd7,5337,2026-12-10T12:29:38Z,24896,0.0
+Grid,Angular,HTML templates,to_migrate,4924,5f15d50891cc61fd536e18b66b3641ee9d0bddd7,5337,2026-12-10T12:29:38Z,24896,0.0
+Grid,Angular,CSS,to_migrate,6005,5f15d50891cc61fd536e18b66b3641ee9d0bddd7,5337,2026-12-10T12:29:38Z,24896,0.0
+Grid,Angular,Migrated (TS/TSX),migrated,4857,5f15d50891cc61fd536e18b66b3641ee9d0bddd7,5337,2026-12-10T12:29:38Z,24896,0.0
+Grid,Angular,Cucumber features,added,538,5f15d50891cc61fd536e18b66b3641ee9d0bddd7,5337,2026-12-10T12:29:38Z,24896,0.0
+Grid,Angular,Cucumber implemented,implemented,536,5f15d50891cc61fd536e18b66b3641ee9d0bddd7,5337,2026-12-10T12:29:38Z,24896,0.0
+Grid,Angular,JavaScript,to_migrate,14366,6a4ea17e8dc2cd89262d33aba99dfeca6e1c31de,5330,2026-12-10T12:30:34Z,24896,0.0
+Grid,Angular,HTML templates,to_migrate,4924,6a4ea17e8dc2cd89262d33aba99dfeca6e1c31de,5330,2026-12-10T12:30:34Z,24896,0.0
+Grid,Angular,CSS,to_migrate,6005,6a4ea17e8dc2cd89262d33aba99dfeca6e1c31de,5330,2026-12-10T12:30:34Z,24896,0.0
+Grid,Angular,Migrated (TS/TSX),migrated,4857,6a4ea17e8dc2cd89262d33aba99dfeca6e1c31de,5330,2026-12-10T12:30:34Z,24896,0.0
+Grid,Angular,Cucumber features,added,538,6a4ea17e8dc2cd89262d33aba99dfeca6e1c31de,5330,2026-12-10T12:30:34Z,24896,0.0
+Grid,Angular,Cucumber implemented,implemented,536,6a4ea17e8dc2cd89262d33aba99dfeca6e1c31de,5330,2026-12-10T12:30:34Z,24896,0.0
+Restorer,Angular,JavaScript,to_migrate,0,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
+Restorer,Angular,HTML templates,to_migrate,0,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
+Restorer,Angular,CSS,to_migrate,0,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
+Restorer,Angular,Migrated (TS/TSX),migrated,3363,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
+Restorer,Angular,Cucumber features,added,69,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
+Restorer,Angular,Cucumber implemented,implemented,69,540a2a1ad6b1781366d1a1454e5e2bf73c53a273,306,2026-12-10T11:33:01Z,3393,100.0
