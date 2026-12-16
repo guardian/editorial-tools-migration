@@ -4349,3 +4349,15 @@ Grid,Angular,CSS,to_migrate,6005,482544251544c01c40cf3d2d0da449c56bf0333f,5377,2
 Grid,Angular,Migrated (TS/TSX),migrated,4857,482544251544c01c40cf3d2d0da449c56bf0333f,5377,2026-12-16T12:31:57Z,24896,0.0
 Grid,Angular,Cucumber features,added,674,482544251544c01c40cf3d2d0da449c56bf0333f,5377,2026-12-16T12:31:57Z,24896,0.0
 Grid,Angular,Cucumber implemented,implemented,672,482544251544c01c40cf3d2d0da449c56bf0333f,5377,2026-12-16T12:31:57Z,24896,0.0
+Workflow,Angular,JavaScript,to_migrate,6053,4deff42e1fddbd13c899a0d6aff34ce68e356c00,667,2026-12-16T15:40:18Z,11717,0.0
+Workflow,Angular,HTML templates,to_migrate,2184,4deff42e1fddbd13c899a0d6aff34ce68e356c00,667,2026-12-16T15:40:18Z,11717,0.0
+Workflow,Angular,CSS,to_migrate,3655,4deff42e1fddbd13c899a0d6aff34ce68e356c00,667,2026-12-16T15:40:18Z,11717,0.0
+Workflow,Angular,Migrated (TS/TSX),migrated,143,4deff42e1fddbd13c899a0d6aff34ce68e356c00,667,2026-12-16T15:40:18Z,11717,0.0
+Workflow,Angular,Cucumber features,added,43,4deff42e1fddbd13c899a0d6aff34ce68e356c00,667,2026-12-16T15:40:18Z,11717,0.0
+Workflow,Angular,Cucumber implemented,implemented,43,4deff42e1fddbd13c899a0d6aff34ce68e356c00,667,2026-12-16T15:40:18Z,11717,0.0
+Grid,Angular,JavaScript,to_migrate,14366,e48d1d13ee00f2c21c2778d23f64ab6e6a3f3f5d,5376,2026-12-16T16:00:51Z,24896,0.0
+Grid,Angular,HTML templates,to_migrate,4926,e48d1d13ee00f2c21c2778d23f64ab6e6a3f3f5d,5376,2026-12-16T16:00:51Z,24896,0.0
+Grid,Angular,CSS,to_migrate,6005,e48d1d13ee00f2c21c2778d23f64ab6e6a3f3f5d,5376,2026-12-16T16:00:51Z,24896,0.0
+Grid,Angular,Migrated (TS/TSX),migrated,4857,e48d1d13ee00f2c21c2778d23f64ab6e6a3f3f5d,5376,2026-12-16T16:00:51Z,24896,0.0
+Grid,Angular,Cucumber features,added,674,e48d1d13ee00f2c21c2778d23f64ab6e6a3f3f5d,5376,2026-12-16T16:00:51Z,24896,0.0
+Grid,Angular,Cucumber implemented,implemented,672,e48d1d13ee00f2c21c2778d23f64ab6e6a3f3f5d,5376,2026-12-16T16:00:51Z,24896,0.0
