@@ -4379,3 +4379,9 @@ Story Packages,Knockout,CSS,to_migrate,2349,ad29ee48add19fad36ca4a69b31630a1dc63
 Story Packages,Knockout,Migrated (TS/TSX),migrated,0,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
 Story Packages,Knockout,Cucumber features,added,0,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
 Story Packages,Knockout,Cucumber implemented,implemented,0,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
+Fronts,Knockout,JavaScript,to_migrate,8195,df4b5543ddc7dbe7b4965be26e28c04b35259508,2234,2026-12-17T10:38:15Z,12507,0.0
+Fronts,Knockout,HTML templates,to_migrate,1514,df4b5543ddc7dbe7b4965be26e28c04b35259508,2234,2026-12-17T10:38:15Z,12507,0.0
+Fronts,Knockout,CSS,to_migrate,2868,df4b5543ddc7dbe7b4965be26e28c04b35259508,2234,2026-12-17T10:38:15Z,12507,0.0
+Fronts,Knockout,Migrated (TS/TSX),migrated,26758,df4b5543ddc7dbe7b4965be26e28c04b35259508,2234,2026-12-17T10:38:15Z,12507,0.0
+Fronts,Knockout,Cucumber features,added,20,df4b5543ddc7dbe7b4965be26e28c04b35259508,2234,2026-12-17T10:38:15Z,12507,0.0
+Fronts,Knockout,Cucumber implemented,implemented,20,df4b5543ddc7dbe7b4965be26e28c04b35259508,2234,2026-12-17T10:38:15Z,12507,0.0
