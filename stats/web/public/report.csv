@@ -4373,3 +4373,9 @@ Grid,Angular,CSS,to_migrate,6005,a4c1d5bf3881f8e8b83e271c54ff3e51e7ec6f3a,5380,2
 Grid,Angular,Migrated (TS/TSX),migrated,4857,a4c1d5bf3881f8e8b83e271c54ff3e51e7ec6f3a,5380,2026-12-16T20:22:19Z,24896,0.0
 Grid,Angular,Cucumber features,added,674,a4c1d5bf3881f8e8b83e271c54ff3e51e7ec6f3a,5380,2026-12-16T20:22:19Z,24896,0.0
 Grid,Angular,Cucumber implemented,implemented,672,a4c1d5bf3881f8e8b83e271c54ff3e51e7ec6f3a,5380,2026-12-16T20:22:19Z,24896,0.0
+Story Packages,Knockout,JavaScript,to_migrate,4620,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
+Story Packages,Knockout,HTML templates,to_migrate,638,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
+Story Packages,Knockout,CSS,to_migrate,2349,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
+Story Packages,Knockout,Migrated (TS/TSX),migrated,0,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
+Story Packages,Knockout,Cucumber features,added,0,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
+Story Packages,Knockout,Cucumber implemented,implemented,0,ad29ee48add19fad36ca4a69b31630a1dc63cebc,228,2026-12-17T09:38:30Z,7594,0.0
